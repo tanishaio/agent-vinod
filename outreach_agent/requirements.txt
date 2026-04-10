@@ -1,0 +1,7 @@
+langgraph>=0.2.0
+langchain-anthropic>=0.3.0
+langchain-core>=0.3.0
+googlemaps>=4.10.0
+python-dotenv>=1.0.0
+openpyxl>=3.1.0
+ddgs>=0.5.0
