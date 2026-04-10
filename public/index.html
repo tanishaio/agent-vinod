@@ -1,0 +1,852 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Google Maps → Website | AI Business Site Generator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;0,700;1,300;1,400&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --ink: #111110;
+  --ink-2: #2e2d2b;
+  --ink-3: #6b6860;
+  --ink-4: #a8a49e;
+  --ink-5: #d4d1cb;
+  --paper: #f8f6f1;
+  --paper-2: #f0ede6;
+  --paper-3: #e4e0d7;
+  --accent: #1a6b4a;
+  --accent-2: #2d9668;
+  --accent-light: #eaf4ef;
+  --accent-border: rgba(26,107,74,0.18);
+  --gold: #b07d2a;
+  --gold-light: #faf4e8;
+  --red: #c0392b;
+  --red-light: #fdf0ee;
+  --r: 10px;
+  --r-lg: 18px;
+  --ease: cubic-bezier(0.4,0,0.2,1);
+  --shadow: 0 2px 20px rgba(0,0,0,0.07), 0 0 0 1px rgba(0,0,0,0.04);
+  --shadow-lg: 0 8px 40px rgba(0,0,0,0.12), 0 0 0 1px rgba(0,0,0,0.04);
+}
+html { scroll-behavior: smooth; }
+body {
+  font-family: 'Outfit', sans-serif;
+  background: var(--paper);
+  color: var(--ink);
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+  line-height: 1.6;
+}
+body::after {
+  content: '';
+  position: fixed; inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+  pointer-events: none; z-index: 9999; opacity: 0.4;
+}
+.wrap { max-width: 980px; margin: 0 auto; padding: 0 1.5rem; }
+nav {
+  position: sticky; top: 0; z-index: 200;
+  background: rgba(248,246,241,0.94);
+  backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--paper-3);
+  padding: 0.9rem 0;
+}
+.nav-inner { display: flex; align-items: center; justify-content: space-between; }
+.brand {
+  display: flex; align-items: center; gap: 10px;
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.2rem; font-weight: 600;
+  color: var(--ink); text-decoration: none;
+}
+.brand-mark {
+  width: 34px; height: 34px;
+  background: var(--accent);
+  border-radius: 9px;
+  display: flex; align-items: center; justify-content: center;
+}
+.brand-mark svg { width: 18px; height: 18px; }
+.nav-tag {
+  font-size: 11px; font-weight: 600;
+  letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--accent);
+  background: var(--accent-light);
+  border: 1px solid var(--accent-border);
+  padding: 3px 10px; border-radius: 20px;
+}
+.hero { padding: 4.5rem 0 3rem; text-align: center; }
+.hero-kicker {
+  display: inline-flex; align-items: center; gap: 8px;
+  font-size: 11.5px; font-weight: 600; letter-spacing: 0.1em;
+  text-transform: uppercase; color: var(--ink-3);
+  margin-bottom: 1.2rem;
+}
+.kicker-dash { width: 20px; height: 1px; background: var(--ink-4); }
+.hero h1 {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(2.6rem, 5.5vw, 4.2rem);
+  font-weight: 700; line-height: 1.08;
+  letter-spacing: -0.02em; color: var(--ink);
+  margin-bottom: 1.1rem;
+}
+.hero h1 span { color: var(--accent); font-style: italic; }
+.hero-p {
+  font-size: 1.05rem; color: var(--ink-3);
+  font-weight: 300; max-width: 520px;
+  margin: 0 auto 2.5rem; line-height: 1.75;
+}
+.steps-bar {
+  display: flex; justify-content: center;
+  gap: 2rem; margin-bottom: 3rem; flex-wrap: wrap;
+}
+.step-item {
+  display: flex; align-items: center; gap: 9px;
+  font-size: 13px; font-weight: 500; color: var(--ink-3);
+}
+.step-num {
+  width: 28px; height: 28px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px; font-weight: 700;
+  background: var(--paper-3); color: var(--ink-3);
+  transition: all 0.3s var(--ease);
+}
+.step-item.active .step-num { background: var(--accent); color: #fff; }
+.step-item.done .step-num { background: var(--accent); color: #fff; }
+.step-item.active { color: var(--ink); font-weight: 600; }
+.step-item.done { color: var(--accent); }
+
+/* FORM CARD */
+.form-card {
+  background: #fff;
+  border: 1px solid var(--paper-3);
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+  margin-bottom: 1.5rem;
+}
+.form-card-header {
+  background: var(--paper-2);
+  border-bottom: 1px solid var(--paper-3);
+  padding: 1.4rem 1.75rem;
+  display: flex; align-items: flex-start;
+  justify-content: space-between; gap: 1rem;
+}
+.fch-left h2 {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.15rem; font-weight: 700; color: var(--ink);
+}
+.fch-left p { font-size: 12.5px; color: var(--ink-3); margin-top: 2px; }
+.data-badge {
+  display: flex; align-items: center; gap: 5px;
+  font-size: 11.5px; font-weight: 600;
+  padding: 4px 11px; border-radius: 20px;
+  white-space: nowrap; flex-shrink: 0;
+  transition: all 0.2s var(--ease);
+}
+.data-badge.empty { background: var(--paper-3); color: var(--ink-4); }
+.data-badge.has-data { background: var(--accent-light); color: var(--accent); border: 1px solid var(--accent-border); }
+.form-body { padding: 1.75rem; }
+
+/* URL INPUT */
+.url-input-group {
+  display: flex; gap: 10px; align-items: stretch; margin-bottom: 1rem;
+}
+.url-input-group input {
+  flex: 1; padding: 12px 16px;
+  font-family: 'Outfit', sans-serif; font-size: 14px;
+  border: 2px solid var(--paper-3); border-radius: var(--r);
+  background: #fff; color: var(--ink); outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+.url-input-group input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(26,107,74,0.08);
+}
+.url-input-group input::placeholder { color: var(--ink-5); }
+.fetch-btn {
+  padding: 12px 24px;
+  background: var(--ink); color: #fff;
+  font-family: 'Outfit', sans-serif; font-size: 14px; font-weight: 600;
+  border: none; border-radius: var(--r); cursor: pointer;
+  display: flex; align-items: center; gap: 8px;
+  transition: all 0.2s var(--ease); white-space: nowrap;
+}
+.fetch-btn:hover:not(:disabled) { background: var(--ink-2); }
+.fetch-btn:disabled { background: var(--paper-3); color: var(--ink-4); cursor: not-allowed; }
+.fetch-btn .spinner {
+  width: 16px; height: 16px; display: none;
+  border: 2px solid rgba(255,255,255,0.3);
+  border-top-color: #fff; border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+.fetch-btn.loading .spinner { display: block; }
+.fetch-btn.loading .btn-label { display: none; }
+
+.url-hint {
+  font-size: 12px; color: var(--ink-4); margin-bottom: 1.25rem;
+  display: flex; align-items: center; gap: 6px;
+}
+
+.manual-toggle {
+  font-size: 13px; color: var(--ink-3); cursor: pointer;
+  display: flex; align-items: center; gap: 6px;
+  background: none; border: none; font-family: 'Outfit', sans-serif;
+  padding: 8px 0; margin-bottom: 0.75rem;
+  transition: color 0.2s;
+}
+.manual-toggle:hover { color: var(--ink); }
+.manual-toggle svg { transition: transform 0.2s; }
+.manual-toggle.open svg { transform: rotate(90deg); }
+
+.manual-section { display: none; margin-bottom: 1rem; }
+.manual-section.show { display: block; }
+
+textarea {
+  width: 100%; min-height: 200px;
+  padding: 1rem 1.1rem;
+  font-family: 'Outfit', sans-serif; font-size: 13px;
+  line-height: 1.7; color: var(--ink);
+  border: 1px solid var(--paper-3); border-radius: var(--r);
+  background: var(--paper); resize: vertical; outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+textarea:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(26,107,74,0.08);
+}
+textarea::placeholder { color: var(--ink-5); font-style: italic; }
+
+/* PREVIEW CARD */
+.preview-card {
+  display: none;
+  background: #fff;
+  border: 1px solid var(--paper-3);
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow);
+  margin-bottom: 1.5rem;
+  overflow: hidden;
+  animation: riseIn 0.4s var(--ease) both;
+}
+.preview-card.show { display: block; }
+.preview-card-header {
+  background: var(--accent-light);
+  border-bottom: 1px solid var(--accent-border);
+  padding: 1.2rem 1.75rem;
+  display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+}
+.preview-card-header h3 {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.1rem; font-weight: 700; color: var(--accent);
+}
+.preview-card-body { padding: 1.5rem 1.75rem; }
+.preview-biz-name {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.8rem; font-weight: 700; color: var(--ink);
+  margin-bottom: 0.25rem;
+}
+.preview-biz-meta {
+  font-size: 13.5px; color: var(--ink-3); margin-bottom: 1rem;
+  display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+}
+.preview-biz-meta .rating-pill {
+  background: var(--gold-light); color: var(--gold);
+  padding: 3px 10px; border-radius: 20px;
+  font-weight: 600; font-size: 12.5px;
+  border: 1px solid rgba(176,125,42,0.15);
+}
+.preview-photos {
+  display: flex; gap: 8px; overflow-x: auto;
+  margin-bottom: 1rem; padding-bottom: 4px;
+}
+.preview-photos img {
+  width: 140px; height: 100px; object-fit: cover;
+  border-radius: 10px; flex-shrink: 0;
+  border: 1px solid var(--paper-3);
+}
+.preview-details {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 10px; margin-bottom: 1rem;
+}
+.preview-detail {
+  background: var(--paper); border-radius: 8px;
+  padding: 10px 14px;
+}
+.preview-detail-label {
+  font-size: 10px; font-weight: 600;
+  text-transform: uppercase; letter-spacing: 0.08em;
+  color: var(--ink-4); margin-bottom: 3px;
+}
+.preview-detail-value {
+  font-size: 13px; color: var(--ink); font-weight: 500;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.preview-reviews { margin-bottom: 0.5rem; }
+.preview-review {
+  background: var(--paper); border-radius: 8px;
+  padding: 10px 14px; margin-bottom: 6px;
+  font-size: 12.5px; color: var(--ink-2); line-height: 1.5;
+}
+.preview-review strong { color: var(--ink); }
+
+/* GEN BUTTON */
+.gen-btn {
+  width: 100%;
+  padding: 0.95rem 1.5rem;
+  background: var(--accent); color: #fff;
+  font-family: 'Outfit', sans-serif; font-size: 15px; font-weight: 600;
+  border: none; border-radius: var(--r); cursor: pointer;
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+  transition: all 0.22s var(--ease);
+  box-shadow: 0 3px 14px rgba(26,107,74,0.3);
+  letter-spacing: 0.01em; position: relative; overflow: hidden;
+}
+.gen-btn::before {
+  content: ''; position: absolute; inset: 0;
+  background: linear-gradient(135deg, rgba(255,255,255,0.08), transparent);
+  pointer-events: none;
+}
+.gen-btn:hover:not(:disabled) {
+  background: #155a3e;
+  box-shadow: 0 5px 22px rgba(26,107,74,0.38);
+  transform: translateY(-1px);
+}
+.gen-btn:disabled {
+  background: var(--paper-3); color: var(--ink-4);
+  box-shadow: none; cursor: not-allowed;
+}
+.gen-btn .spinner {
+  width: 18px; height: 18px; display: none;
+  border: 2.5px solid rgba(255,255,255,0.3);
+  border-top-color: #fff; border-radius: 50%;
+  animation: spin 0.75s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ERROR */
+.error-box {
+  display: none; margin-top: 1rem;
+  background: var(--red-light); border: 1px solid rgba(192,57,43,0.18);
+  border-radius: var(--r); padding: 0.9rem 1.1rem;
+  color: var(--red); font-size: 13.5px;
+  align-items: flex-start; gap: 9px; line-height: 1.5;
+}
+.error-box.show { display: flex; }
+
+/* PROGRESS */
+.progress-card {
+  display: none; background: #fff;
+  border: 1px solid var(--paper-3); border-radius: var(--r-lg);
+  box-shadow: var(--shadow); padding: 1.5rem 1.75rem;
+  margin-bottom: 1.5rem;
+}
+.progress-card.show { display: block; }
+.prog-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1rem; }
+.prog-title { font-family: 'Cormorant Garamond', serif; font-size: 1.05rem; font-weight: 700; }
+.prog-pct { font-size: 13px; font-weight: 600; color: var(--accent); }
+.prog-track { height: 5px; background: var(--paper-2); border-radius: 3px; overflow: hidden; margin-bottom: 1.1rem; }
+.prog-fill { height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent-2)); border-radius: 3px; width: 0%; transition: width 0.7s cubic-bezier(0.4,0,0.2,1); }
+.stages { display: flex; flex-direction: column; gap: 7px; }
+.stage { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--ink-4); transition: all 0.25s var(--ease); }
+.stage.active { color: var(--ink-2); font-weight: 500; }
+.stage.done { color: var(--accent); }
+.s-icon { width: 20px; height: 20px; flex-shrink: 0; border-radius: 50%; border: 1.5px solid var(--paper-3); display: flex; align-items: center; justify-content: center; font-size: 10px; transition: all 0.25s; }
+.stage.active .s-icon { border-color: var(--accent); background: var(--accent-light); color: var(--accent); }
+.stage.done .s-icon { border-color: var(--accent); background: var(--accent); color: #fff; font-size: 11px; }
+
+/* OUTPUT */
+.output-section { display: none; animation: riseIn 0.4s var(--ease) both; }
+.output-section.show { display: block; }
+@keyframes riseIn { from { opacity:0; transform:translateY(14px); } to { opacity:1; transform:translateY(0); } }
+.output-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; margin-bottom: 1.25rem; flex-wrap: wrap; }
+.output-name { font-family: 'Cormorant Garamond', serif; font-size: 1.6rem; font-weight: 700; letter-spacing: -0.01em; color: var(--ink); }
+.output-meta { font-size: 13px; color: var(--ink-3); margin-top: 3px; }
+.out-actions { display: flex; gap: 7px; flex-wrap: wrap; flex-shrink: 0; }
+.out-btn {
+  padding: 8px 15px;
+  font-family: 'Outfit', sans-serif; font-size: 13px; font-weight: 600;
+  border-radius: 8px; cursor: pointer;
+  display: flex; align-items: center; gap: 6px;
+  transition: all 0.18s var(--ease); white-space: nowrap;
+}
+.out-btn.ghost { background: var(--paper-2); border: 1px solid var(--paper-3); color: var(--ink-2); }
+.out-btn.ghost:hover { background: var(--paper-3); }
+.out-btn.dark { background: var(--ink); border: 1px solid var(--ink); color: #fff; }
+.out-btn.dark:hover { background: var(--ink-2); }
+.out-btn.green { background: var(--accent); border: 1px solid var(--accent); color: #fff; box-shadow: 0 2px 10px rgba(26,107,74,0.2); }
+.out-btn.green:hover { background: #155a3e; }
+.stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(155px, 1fr)); gap: 9px; margin-bottom: 1.1rem; }
+.stat-card { background: #fff; border: 1px solid var(--paper-3); border-radius: var(--r); padding: 0.9rem 1rem; }
+.stat-lbl { font-size: 10.5px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: var(--ink-4); margin-bottom: 4px; }
+.stat-val { font-size: 15px; font-weight: 600; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.stat-sub { font-size: 11.5px; color: var(--ink-3); margin-top: 2px; }
+.swatch-row { display: flex; align-items: center; gap: 7px; margin-bottom: 1.1rem; flex-wrap: wrap; }
+.swatch { width: 26px; height: 26px; border-radius: 50%; box-shadow: 0 0 0 2px #fff, 0 0 0 3px rgba(0,0,0,0.08); }
+.swatch-label { font-size: 12px; color: var(--ink-3); font-style: italic; }
+
+/* BROWSER PREVIEW */
+.browser { border-radius: var(--r-lg); overflow: hidden; border: 1px solid var(--paper-3); box-shadow: var(--shadow-lg); }
+.browser-chrome { background: var(--paper-2); border-bottom: 1px solid var(--paper-3); padding: 10px 14px; display: flex; align-items: center; gap: 10px; }
+.b-dots { display: flex; gap: 5px; }
+.b-dot { width: 11px; height: 11px; border-radius: 50%; }
+.b-dot.r { background: #FF5F57; } .b-dot.y { background: #FFBD2E; } .b-dot.g { background: #28C840; }
+.b-url { flex: 1; background: #fff; border: 1px solid var(--paper-3); border-radius: 6px; padding: 4px 12px; font-size: 12px; color: var(--ink-3); font-family: monospace; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.browser-tabs { background: var(--paper); border-bottom: 1px solid var(--paper-3); display: flex; padding: 0 12px; gap: 2px; }
+.b-tab { padding: 8px 16px; font-family: 'Outfit', sans-serif; font-size: 12.5px; font-weight: 500; border: none; background: transparent; color: var(--ink-3); cursor: pointer; border-bottom: 2px solid transparent; transition: all 0.18s; outline: none; }
+.b-tab.active { color: var(--ink); border-bottom-color: var(--accent); }
+.b-tab:hover:not(.active) { color: var(--ink-2); }
+.preview-frame { width: 100%; height: 700px; border: none; display: block; background: #fff; }
+.code-panel { display: none; height: 700px; overflow: auto; background: #16181d; }
+.code-panel pre { padding: 1.5rem; font-family: monospace; font-size: 12px; line-height: 1.65; color: #abb2bf; white-space: pre-wrap; word-break: break-all; }
+
+footer { text-align: center; padding: 3rem 0 2rem; border-top: 1px solid var(--paper-3); margin-top: 4rem; font-size: 12px; color: var(--ink-4); }
+@media (max-width: 640px) {
+  .hero { padding: 3rem 0 2rem; }
+  .hero h1 { font-size: 2.2rem; }
+  .url-input-group { flex-direction: column; }
+  .out-actions { width: 100%; }
+  .out-btn { flex: 1; justify-content: center; }
+  .stats-grid { grid-template-columns: 1fr 1fr; }
+  .steps-bar { gap: 1rem; }
+}
+</style>
+</head>
+<body>
+<nav>
+  <div class="wrap nav-inner">
+    <a href="#" class="brand">
+      <div class="brand-mark">
+        <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
+          <circle cx="12" cy="10" r="3"/>
+        </svg>
+      </div>
+      Maps → Website
+    </a>
+    <span class="nav-tag">Powered by Claude AI</span>
+  </div>
+</nav>
+
+<section class="hero">
+  <div class="wrap">
+    <div class="hero-kicker">
+      <span class="kicker-dash"></span>
+      For Every Small Business Without a Website
+      <span class="kicker-dash"></span>
+    </div>
+    <h1>Paste a Google Maps link,<br>get a <span>stunning website</span></h1>
+    <p class="hero-p">Just share your Google Maps listing URL. We'll pull all the data — name, reviews, hours, photos — and AI builds you a beautiful website in seconds.</p>
+    <div class="steps-bar">
+      <div class="step-item active" id="step1"><span class="step-num">1</span> Paste link</div>
+      <div class="step-item" id="step2"><span class="step-num">2</span> Review data</div>
+      <div class="step-item" id="step3"><span class="step-num">3</span> Generate site</div>
+    </div>
+  </div>
+</section>
+
+<div class="wrap">
+  <!-- STEP 1: URL Input -->
+  <div class="form-card" id="inputCard">
+    <div class="form-card-header">
+      <div class="fch-left">
+        <h2>Paste Your Google Maps Link</h2>
+        <p>Open any business on Google Maps, copy the URL from the address bar, and paste it below.</p>
+      </div>
+      <div class="data-badge empty" id="dataBadge">Waiting for link</div>
+    </div>
+    <div class="form-body">
+      <div class="url-input-group">
+        <input type="text" id="mapsUrl" placeholder="https://www.google.com/maps/place/YourBusiness/..." autocomplete="off" spellcheck="false">
+        <button class="fetch-btn" id="fetchBtn" onclick="fetchPlace()">
+          <div class="spinner"></div>
+          <span class="btn-label">Fetch Data</span>
+        </button>
+      </div>
+      <div class="url-hint">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+        Works with any Google Maps link — full URLs, short links (maps.app.goo.gl), even search results
+      </div>
+
+      <button class="manual-toggle" id="manualToggle" onclick="toggleManual()">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+        Or paste data manually instead
+      </button>
+      <div class="manual-section" id="manualSection">
+        <textarea id="manualData" placeholder="Paste raw Google Maps data here (business name, reviews, hours, menu items, etc.)"></textarea>
+      </div>
+
+      <div class="error-box" id="errBox">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        <span id="errTxt"></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 2: Data Preview -->
+  <div class="preview-card" id="previewCard">
+    <div class="preview-card-header">
+      <h3>Business Data Fetched</h3>
+      <div class="data-badge has-data" id="photoBadge">0 photos</div>
+    </div>
+    <div class="preview-card-body">
+      <div class="preview-biz-name" id="prevName"></div>
+      <div class="preview-biz-meta" id="prevMeta"></div>
+      <div class="preview-photos" id="prevPhotos"></div>
+      <div class="preview-details" id="prevDetails"></div>
+      <div class="preview-reviews" id="prevReviews"></div>
+
+      <button class="gen-btn" id="genBtn" onclick="generate()">
+        <div class="spinner" id="genSpinner"></div>
+        <svg id="genIco" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+        </svg>
+        <span id="genTxt">Generate My Business Website</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Progress -->
+  <div class="progress-card" id="progCard">
+    <div class="prog-top">
+      <div class="prog-title">Building your website…</div>
+      <div class="prog-pct" id="progPct">0%</div>
+    </div>
+    <div class="prog-track"><div class="prog-fill" id="progFill"></div></div>
+    <div class="stages">
+      <div class="stage" id="st0"><div class="s-icon">1</div>Analysing business data &amp; photos</div>
+      <div class="stage" id="st1"><div class="s-icon">2</div>Building brand palette &amp; typography</div>
+      <div class="stage" id="st2"><div class="s-icon">3</div>Writing copy from reviews &amp; highlights</div>
+      <div class="stage" id="st3"><div class="s-icon">4</div>Designing sections with real photos</div>
+      <div class="stage" id="st4"><div class="s-icon">5</div>Adding animations &amp; micro-interactions</div>
+      <div class="stage" id="st5"><div class="s-icon">6</div>Finalising &amp; embedding images</div>
+    </div>
+  </div>
+
+  <!-- Output -->
+  <div class="output-section" id="outSection">
+    <div class="output-top">
+      <div>
+        <div class="output-name" id="outName">Business Website</div>
+        <div class="output-meta" id="outMeta">Ready to download and host</div>
+      </div>
+      <div class="out-actions">
+        <button class="out-btn ghost" onclick="generate()">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 4v6h-6"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+          Regenerate
+        </button>
+        <button class="out-btn dark" onclick="openNew()">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+          Open Full
+        </button>
+        <button class="out-btn green" onclick="dlHTML()">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Download HTML
+        </button>
+      </div>
+    </div>
+    <div class="stats-grid" id="statsGrid"></div>
+    <div class="swatch-row" id="swatchRow"></div>
+    <div class="browser">
+      <div class="browser-chrome">
+        <div class="b-dots"><div class="b-dot r"></div><div class="b-dot y"></div><div class="b-dot g"></div></div>
+        <div class="b-url" id="bUrl">yourwebsite.com</div>
+      </div>
+      <div class="browser-tabs">
+        <button class="b-tab active" id="tabPreview" onclick="switchTab('preview')">Preview</button>
+        <button class="b-tab" id="tabCode" onclick="switchTab('code')">HTML Source</button>
+      </div>
+      <iframe class="preview-frame" id="previewFrame" sandbox="allow-scripts allow-same-origin"></iframe>
+      <div class="code-panel" id="codePanel"><pre id="codePre"></pre></div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <div class="wrap">Maps → Website Generator · Powered by Claude AI &amp; Google Places API</div>
+</footer>
+
+<script>
+let genHTML = '';
+let placeData = null;
+let stTimer = null;
+let curStage = -1;
+
+function showErr(msg) {
+  document.getElementById('errTxt').textContent = msg;
+  document.getElementById('errBox').classList.add('show');
+}
+function hideErr() { document.getElementById('errBox').classList.remove('show'); }
+
+function setStep(n) {
+  for (let i = 1; i <= 3; i++) {
+    const el = document.getElementById('step' + i);
+    el.classList.remove('active', 'done');
+    if (i < n) el.classList.add('done');
+    else if (i === n) el.classList.add('active');
+  }
+}
+
+function toggleManual() {
+  const sec = document.getElementById('manualSection');
+  const btn = document.getElementById('manualToggle');
+  sec.classList.toggle('show');
+  btn.classList.toggle('open');
+}
+
+// ---------- FETCH PLACE ----------
+
+async function fetchPlace() {
+  const url = document.getElementById('mapsUrl').value.trim();
+  const manual = document.getElementById('manualData').value.trim();
+  hideErr();
+
+  if (!url && !manual) {
+    showErr('Please paste a Google Maps URL or enter data manually.');
+    return;
+  }
+
+  if (manual && !url) {
+    placeData = { name: 'Business', manualData: manual, photoDataUris: [], photoCount: 0 };
+    showPreview(placeData);
+    return;
+  }
+
+  const fetchBtn = document.getElementById('fetchBtn');
+  fetchBtn.classList.add('loading');
+  fetchBtn.disabled = true;
+
+  try {
+    const res = await fetch('/api/fetch-place', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ url })
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Failed to fetch place data');
+
+    placeData = data;
+    showPreview(data);
+  } catch (err) {
+    showErr(err.message);
+  } finally {
+    fetchBtn.classList.remove('loading');
+    fetchBtn.disabled = false;
+  }
+}
+
+function showPreview(d) {
+  setStep(2);
+  const badge = document.getElementById('dataBadge');
+  badge.textContent = '✓ Data fetched';
+  badge.className = 'data-badge has-data';
+
+  document.getElementById('prevName').textContent = d.name || 'Business';
+
+  const metaEl = document.getElementById('prevMeta');
+  metaEl.innerHTML = '';
+  if (d.type) metaEl.innerHTML += `<span>${d.type.replace(/_/g, ' ')}</span>`;
+  if (d.address) metaEl.innerHTML += `<span>· ${d.shortAddress || d.address}</span>`;
+  if (d.rating) metaEl.innerHTML += `<span class="rating-pill">★ ${d.rating} · ${(d.reviewCount || 0).toLocaleString()} reviews</span>`;
+
+  const photosEl = document.getElementById('prevPhotos');
+  photosEl.innerHTML = '';
+  if (d.photoDataUris?.length) {
+    d.photoDataUris.slice(0, 6).forEach(uri => {
+      photosEl.innerHTML += `<img src="${uri}" alt="Business photo">`;
+    });
+  }
+  document.getElementById('photoBadge').textContent = `${d.photoCount || 0} photos`;
+
+  const detailsEl = document.getElementById('prevDetails');
+  detailsEl.innerHTML = '';
+  const details = [];
+  if (d.phone) details.push({ l: 'Phone', v: d.phone });
+  if (d.hours?.length) details.push({ l: 'Hours', v: d.hours[0] });
+  const svc = [];
+  if (d.dineIn) svc.push('Dine-in');
+  if (d.delivery) svc.push('Delivery');
+  if (d.takeout) svc.push('Takeout');
+  if (svc.length) details.push({ l: 'Services', v: svc.join(', ') });
+  if (d.outdoorSeating) details.push({ l: 'Feature', v: 'Outdoor seating' });
+  if (d.liveMusic) details.push({ l: 'Feature', v: 'Live music' });
+  details.forEach(item => {
+    detailsEl.innerHTML += `<div class="preview-detail"><div class="preview-detail-label">${item.l}</div><div class="preview-detail-value">${item.v}</div></div>`;
+  });
+
+  const reviewsEl = document.getElementById('prevReviews');
+  reviewsEl.innerHTML = '';
+  if (d.reviews?.length) {
+    d.reviews.slice(0, 2).forEach(r => {
+      const stars = '★'.repeat(r.rating) + '☆'.repeat(5 - r.rating);
+      const text = r.text.length > 150 ? r.text.slice(0, 150) + '…' : r.text;
+      reviewsEl.innerHTML += `<div class="preview-review"><strong>${stars} ${r.author}</strong> · ${r.time}<br>${text}</div>`;
+    });
+  }
+
+  document.getElementById('previewCard').classList.add('show');
+  document.getElementById('previewCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+// ---------- GENERATE ----------
+
+const PCT = [10, 25, 45, 65, 85, 95];
+const DUR = [3000, 5000, 8000, 10000, 12000, 8000];
+
+function startProg() {
+  document.getElementById('progCard').classList.add('show');
+  curStage = -1;
+  nextStage();
+}
+function nextStage() {
+  if (curStage >= 0) {
+    const prev = document.getElementById('st' + curStage);
+    prev.classList.remove('active'); prev.classList.add('done');
+    prev.querySelector('.s-icon').textContent = '✓';
+  }
+  curStage++;
+  if (curStage >= PCT.length) return;
+  document.getElementById('st' + curStage).classList.add('active');
+  document.getElementById('progFill').style.width = PCT[curStage] + '%';
+  document.getElementById('progPct').textContent = PCT[curStage] + '%';
+  stTimer = setTimeout(nextStage, DUR[curStage]);
+}
+function doneProg() {
+  clearTimeout(stTimer);
+  for (let i = curStage; i < PCT.length; i++) {
+    const el = document.getElementById('st' + i);
+    el.classList.remove('active'); el.classList.add('done');
+    el.querySelector('.s-icon').textContent = '✓';
+  }
+  document.getElementById('progFill').style.width = '100%';
+  document.getElementById('progPct').textContent = '100%';
+  setTimeout(() => document.getElementById('progCard').classList.remove('show'), 1000);
+}
+function resetProg() {
+  clearTimeout(stTimer);
+  document.getElementById('progCard').classList.remove('show');
+  for (let i = 0; i < PCT.length; i++) {
+    const el = document.getElementById('st' + i);
+    el.classList.remove('active', 'done');
+    el.querySelector('.s-icon').textContent = i + 1;
+  }
+  document.getElementById('progFill').style.width = '0%';
+  document.getElementById('progPct').textContent = '0%';
+}
+
+async function generate() {
+  if (!placeData) { showErr('Please fetch business data first.'); return; }
+  hideErr();
+
+  const btn = document.getElementById('genBtn');
+  const spinner = document.getElementById('genSpinner');
+  const ico = document.getElementById('genIco');
+  const txt = document.getElementById('genTxt');
+  spinner.style.display = 'block'; ico.style.display = 'none';
+  txt.textContent = 'Building your website…';
+  btn.disabled = true;
+
+  setStep(3);
+  document.getElementById('outSection').classList.remove('show');
+  resetProg(); startProg();
+
+  try {
+    const res = await fetch('/api/generate', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ placeData })
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Generation failed');
+
+    genHTML = data.html;
+    doneProg();
+    setTimeout(() => renderOutput(data.meta || {}, data.html), 500);
+  } catch (err) {
+    resetProg();
+    showErr(err.message);
+  } finally {
+    spinner.style.display = 'none'; ico.style.display = 'block';
+    txt.textContent = 'Generate My Business Website';
+    btn.disabled = false;
+  }
+}
+
+function renderOutput(meta, html) {
+  const d = { ...meta, html };
+  document.getElementById('outName').textContent = d.businessName || placeData?.name || 'Your Business';
+  document.getElementById('outMeta').textContent =
+    [d.businessType, d.location, d.rating ? `★ ${d.rating} · ${d.reviewCount || ''} reviews` : ''].filter(Boolean).join(' · ');
+  const slug = (d.businessName || placeData?.name || 'yourbusiness').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  document.getElementById('bUrl').textContent = slug + '.com';
+
+  const sg = document.getElementById('statsGrid');
+  sg.innerHTML = '';
+  [
+    { l: 'Business Type', v: d.businessType || placeData?.type?.replace(/_/g, ' ') || '—', s: '' },
+    { l: 'Rating', v: d.rating || placeData?.rating ? `★ ${d.rating || placeData.rating}` : '—', s: d.reviewCount || placeData?.reviewCount ? (d.reviewCount || placeData.reviewCount) + ' reviews' : '' },
+    { l: 'Location', v: d.location || placeData?.shortAddress || '—', s: '' },
+    { l: 'Photos', v: `${placeData?.photoCount || 0} real photos`, s: 'Embedded in website' },
+  ].forEach(i => {
+    sg.innerHTML += `<div class="stat-card"><div class="stat-lbl">${i.l}</div><div class="stat-val">${i.v}</div>${i.s ? `<div class="stat-sub">${i.s}</div>` : ''}</div>`;
+  });
+
+  const sr = document.getElementById('swatchRow');
+  sr.innerHTML = '';
+  if (d.colors?.length) {
+    d.colors.forEach(c => { sr.innerHTML += `<div class="swatch" style="background:${c}" title="${c}"></div>`; });
+    sr.innerHTML += `<span class="swatch-label">${d.colorTheme || ''}</span>`;
+  }
+
+  document.getElementById('previewFrame').srcdoc = html;
+  document.getElementById('previewFrame').style.display = 'block';
+  document.getElementById('codePanel').style.display = 'none';
+  document.getElementById('tabPreview').classList.add('active');
+  document.getElementById('tabCode').classList.remove('active');
+
+  const out = document.getElementById('outSection');
+  out.classList.add('show');
+  setTimeout(() => out.scrollIntoView({ behavior: 'smooth', block: 'start' }), 200);
+}
+
+function switchTab(t) {
+  const frame = document.getElementById('previewFrame');
+  const code = document.getElementById('codePanel');
+  if (t === 'preview') {
+    frame.style.display = 'block'; code.style.display = 'none';
+    document.getElementById('tabPreview').classList.add('active');
+    document.getElementById('tabCode').classList.remove('active');
+  } else {
+    frame.style.display = 'none'; code.style.display = 'block';
+    document.getElementById('tabPreview').classList.remove('active');
+    document.getElementById('tabCode').classList.add('active');
+    document.getElementById('codePre').textContent = genHTML;
+  }
+}
+
+function dlHTML() {
+  if (!genHTML) return;
+  const blob = new Blob([genHTML], { type: 'text/html' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  const slug = document.getElementById('outName').textContent.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  a.download = (slug || 'website') + '.html';
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function openNew() {
+  if (!genHTML) return;
+  const blob = new Blob([genHTML], { type: 'text/html' });
+  window.open(URL.createObjectURL(blob), '_blank');
+}
+
+document.getElementById('mapsUrl').addEventListener('keydown', e => {
+  if (e.key === 'Enter') fetchPlace();
+});
+</script>
+</body>
+</html>
